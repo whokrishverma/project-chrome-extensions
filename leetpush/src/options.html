@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LeetPush settings</title>
+  <link rel="stylesheet" href="ui.css" />
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="page-head">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#231600" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="M3 12h5.4M15.6 12H21"/></svg>
+      </div>
+      <div>
+        <h1>LeetPush settings</h1>
+        <p class="lede">Accepted LeetCode solutions are pushed to the GitHub repository you choose here.</p>
+      </div>
+    </header>
+
+    <div class="columns">
+      <section class="col" aria-labelledby="h-conn">
+        <h2 id="h-conn">GitHub connection</h2>
+        <p class="section-note">Use a token that can only reach your solutions repository.</p>
+
+        <div class="field">
+          <label class="name" for="token">Access token</label>
+          <div class="field-wrap">
+            <input type="password" id="token" placeholder="github_pat_…" autocomplete="off" spellcheck="false" />
+            <button type="button" id="toggleToken" class="reveal" aria-controls="token">Show</button>
+          </div>
+          <div class="hint">
+            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token</a>
+            with <code>Contents: Read and write</code> on that repository.
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="name" id="repo-label">Repository</div>
+          <div class="repo-pair" role="group" aria-labelledby="repo-label">
+            <label class="sr-only" for="owner">Repository owner</label>
+            <input type="text" id="owner" placeholder="owner" autocomplete="off" spellcheck="false" />
+            <span class="slash" aria-hidden="true">/</span>
+            <label class="sr-only" for="repo">Repository name</label>
+            <input type="text" id="repo" placeholder="repository" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="hint">Pasting the full GitHub URL into either box works too.</div>
+        </div>
+
+        <div class="field">
+          <label class="name" for="branch">Branch</label>
+          <input type="text" id="branch" placeholder="main" autocomplete="off" spellcheck="false" />
+          <div class="hint">If it doesn’t exist, LeetPush uses the repository’s default branch.</div>
+        </div>
+      </section>
+
+      <section class="col" aria-labelledby="h-sync">
+        <h2 id="h-sync">Sync</h2>
+        <p class="section-note">Choose when solutions are pushed and how they’re organized.</p>
+
+        <label class="toggle">
+          <span class="switch"><input type="checkbox" id="autoSyncEnabled" /><span class="track"><span class="thumb"></span></span></span>
+          <span class="toggle-text">
+            <span class="toggle-title">Auto-sync</span>
+            <span class="toggle-desc">Push a solution as soon as LeetCode accepts it.</span>
+          </span>
+        </label>
+
+        <label class="toggle">
+          <span class="switch"><input type="checkbox" id="groupByDifficulty" /><span class="track"><span class="thumb"></span></span></span>
+          <span class="toggle-text">
+            <span class="toggle-title">Difficulty folders</span>
+            <span class="toggle-desc">Sort solutions into Easy, Medium and Hard folders.</span>
+          </span>
+        </label>
+
+        <label class="toggle">
+          <span class="switch"><input type="checkbox" id="readableFolders" /><span class="track"><span class="thumb"></span></span></span>
+          <span class="toggle-text">
+            <span class="toggle-title">Readable folder names</span>
+            <span class="toggle-desc">Name folders like “1961: Check If String Is a Prefix of Array” instead of the URL name. Windows doesn’t allow colons in file names.</span>
+          </span>
+        </label>
+
+        <div class="field layout-field">
+          <div class="name" id="layout-label">Folder layout</div>
+          <pre class="tree" aria-labelledby="layout-label" aria-live="polite"><code id="preview"></code></pre>
+        </div>
+      </section>
+    </div>
+
+    <div class="actions">
+      <button id="save" class="btn btn-primary" type="button">Save changes</button>
+      <button id="test" class="btn" type="button">Test connection</button>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

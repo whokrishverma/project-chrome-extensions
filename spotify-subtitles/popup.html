@@ -1,0 +1,102 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face{font-family:"LFS Inter";src:url(fonts/Inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+  *{box-sizing:border-box}
+  :root{--bg:#1c1c1e;--card:#2c2c2e;--track:#48484a;--sel:#636366;--t2:rgba(235,235,245,.6);--hair:rgba(255,255,255,.1);--ease:cubic-bezier(.22,1,.36,1)}
+  body{margin:0;width:244px;background:var(--bg);color:#fff;-webkit-font-smoothing:antialiased;
+    font:500 13px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","LFS Inter","Segoe UI",system-ui,sans-serif;letter-spacing:-.008em}
+  .wrap{padding:8px;display:grid;gap:8px}
+  .group{background:var(--card);border-radius:10px;overflow:hidden}
+  .row{position:relative;display:flex;align-items:center;gap:8px;min-height:36px;padding:0 12px}
+  .row + .row::before{content:"";position:absolute;top:0;left:12px;right:0;height:.5px;background:var(--hair)}
+  .row > .grow{flex:1}
+  label.row{cursor:pointer;justify-content:space-between}
+  .lbl{color:var(--t2);flex:none}
+
+  /* switch */
+  .sw{position:relative;width:34px;height:20px;flex:none}
+  .sw input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+  .tr{position:absolute;inset:0;border-radius:999px;background:var(--track);transition:background .25s var(--ease)}
+  .tr::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;
+    box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .25s var(--ease)}
+  input:checked + .tr{background:#30d158}
+  input:checked + .tr::after{transform:translateX(14px)}
+  input:focus-visible + .tr{outline:2px solid rgba(255,255,255,.7);outline-offset:2px}
+
+  /* segmented control (icon per side) */
+  .seg{display:flex;gap:2px;padding:2px;border-radius:8px;background:var(--bg)}
+  .seg button{all:unset;box-sizing:border-box;width:30px;height:22px;border-radius:6px;display:grid;place-items:center;cursor:pointer;color:var(--t2);
+    transition:background .2s var(--ease),color .2s var(--ease)}
+  .seg button:hover{color:#fff}
+  .seg button.on{background:var(--sel);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .seg button:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:1px}
+  .seg svg{width:15px;height:15px;display:block}
+
+  /* slider + fields */
+  input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:4px;margin:0;border-radius:2px;outline:none;cursor:pointer;
+    background:linear-gradient(90deg,#aeaeb2 var(--p,30%),var(--track) var(--p,30%))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+  input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid rgba(255,255,255,.7);outline-offset:2px}
+  .num{width:34px;height:22px;padding:0;border:0;border-radius:6px;background:var(--bg);color:#fff;text-align:center;
+    font:600 12px "LFS Inter",-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+  .num::-webkit-inner-spin-button,.num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  .num:focus{outline:2px solid rgba(255,255,255,.7);outline-offset:0}
+  .fld{display:flex;align-items:center;gap:5px;color:var(--t2);font-size:12px}
+  .chip{all:unset;box-sizing:border-box;cursor:pointer;height:22px;padding:0 9px;border-radius:999px;display:grid;place-items:center;
+    background:var(--bg);color:var(--t2);font-size:12px;font-weight:600;transition:background .2s var(--ease),color .2s var(--ease)}
+  .chip:hover{color:#fff}
+  .chip.on{background:var(--sel);color:#fff}
+  .chip:focus-visible,.ico:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:1px}
+  .ico{all:unset;box-sizing:border-box;cursor:pointer;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:var(--t2);
+    transition:background .2s var(--ease),color .2s var(--ease)}
+  .ico:hover{color:#fff;background:rgba(255,255,255,.1)}
+  .ico svg{width:13px;height:13px;display:block}
+  .dim{opacity:.4}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="group">
+      <label class="row" title="Show or hide the panel (Alt+Shift+L)">
+        <span>Lyrics</span>
+        <span class="sw"><input type="checkbox" id="active"><span class="tr"></span></span>
+      </label>
+      <label class="row" title="Album art in the panel header">
+        <span>Album cover</span>
+        <span class="sw"><input type="checkbox" id="cover"><span class="tr"></span></span>
+      </label>
+      <label class="row" title="Title, artist and buttons. Hidden: drag the panel by its lyrics.">
+        <span>Header</span>
+        <span class="sw"><input type="checkbox" id="header"><span class="tr"></span></span>
+      </label>
+    </div>
+    <div class="group">
+      <div class="row" title="Where the hover controls attach to the panel">
+        <span class="grow">Controls</span>
+        <div class="seg" id="dockSeg" role="group" aria-label="Controls position">
+          <button type="button" data-pos="top" title="Top" aria-label="Top"><svg viewBox="0 0 16 16" fill="none"><rect x="1.75" y="2.25" width="12.5" height="11.5" rx="3" stroke="currentColor" stroke-width="1.3"/><rect x="4.5" y="4.5" width="7" height="2" rx="1" fill="currentColor"/></svg></button>
+          <button type="button" data-pos="bottom" title="Bottom" aria-label="Bottom"><svg viewBox="0 0 16 16" fill="none"><rect x="1.75" y="2.25" width="12.5" height="11.5" rx="3" stroke="currentColor" stroke-width="1.3"/><rect x="4.5" y="9.5" width="7" height="2" rx="1" fill="currentColor"/></svg></button>
+          <button type="button" data-pos="left" title="Left" aria-label="Left"><svg viewBox="0 0 16 16" fill="none"><rect x="1.75" y="2.25" width="12.5" height="11.5" rx="3" stroke="currentColor" stroke-width="1.3"/><rect x="4.5" y="4.5" width="2" height="7" rx="1" fill="currentColor"/></svg></button>
+          <button type="button" data-pos="right" title="Right" aria-label="Right"><svg viewBox="0 0 16 16" fill="none"><rect x="1.75" y="2.25" width="12.5" height="11.5" rx="3" stroke="currentColor" stroke-width="1.3"/><rect x="9.5" y="4.5" width="2" height="7" rx="1" fill="currentColor"/></svg></button>
+        </div>
+      </div>
+      <div class="row" id="sizeRow" title="Lyrics text size">
+        <span class="lbl">Text</span>
+        <input type="range" id="sizeRange" min="12" max="80" step="1" value="28">
+        <input class="num" type="number" id="sizeNum" min="12" max="80" step="1" value="28" aria-label="Text size in pixels">
+        <button class="chip" id="auto" type="button" title="Fit text to the window">Auto</button>
+      </div>
+      <div class="row" title="Smallest the panel can be">
+        <span class="lbl grow">Min size</span>
+        <label class="fld">W<input class="num" type="number" id="minW" min="100" max="800" step="10" value="160"></label>
+        <label class="fld">H<input class="num" type="number" id="minH" min="60" max="800" step="10" value="120"></label>
+        <button class="ico" id="minReset" type="button" title="Reset" aria-label="Reset minimum size"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 8a5.4 5.4 0 1 0 1.7-3.95"/><path d="M2.6 2.4v3.1h3.1"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pinterest Unstick</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <img class="logo" src="icons/icon-48.png" width="24" height="24" alt="">
+    <h1>Pinterest Unstick</h1>
+    <span id="version"></span>
+  </header>
+
+  <div class="group">
+    <label class="row" title="Let profile and board headers scroll away with the page.">
+      <span class="title">Unstick headers</span>
+      <input type="checkbox" class="switch" role="switch" id="on">
+    </label>
+    <label class="row" title="Use dark scrollbars everywhere on Pinterest.">
+      <span class="title">Dark scrollbars</span>
+      <input type="checkbox" class="switch" role="switch" id="scrollbarOn">
+    </label>
+    <label class="row" title="Show a blue outline while the search bar is active.">
+      <span class="title">Search bar outline</span>
+      <input type="checkbox" class="switch" role="switch" id="searchBorderOn">
+    </label>
+    <label class="row" title="Apply a color theme to Pinterest.">
+      <span class="title">Themes</span>
+      <input type="checkbox" class="switch" role="switch" id="themesOn">
+    </label>
+    <div class="themes-wrap" id="themeSection">
+      <div class="themes" id="themes" role="radiogroup" aria-label="Theme"></div>
+    </div>
+  </div>
+
+  <script src="themes.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

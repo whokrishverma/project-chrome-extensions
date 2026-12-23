@@ -1,0 +1,526 @@
+################################################################################
+#                                                                              #
+#   STRICT RULE - READ THIS FIRST                                              #
+#                                                                              #
+#   THIS FILE IS A STORAGE ARCHIVE OF THE REMOVED THEMES.                      #
+#                                                                              #
+#   DO NOT OPEN, READ, EDIT, MOVE, DELETE, OR COPY ANYTHING FROM THIS FILE     #
+#   UNLESS THE USER EXPLICITLY ASKS FOR IT, IN THEIR OWN WORDS, IN THE         #
+#   CURRENT REQUEST (for example: "bring back the themes" or "show me the      #
+#   themes file").                                                             #
+#                                                                              #
+#   - Requests about scrollbars, search bar, unstick, popup or anything        #
+#     else DO NOT count as asking for this file.                               #
+#   - Do not "clean up", "reuse", "merge" or "borrow" code from this file      #
+#     while working on other features.                                         #
+#   - Do not put any of this content back into the extension on your own.      #
+#                                                                              #
+#   This applies to humans, AI assistants (including Claude) and scripts.      #
+#                                                                              #
+################################################################################
+
+WHAT THIS IS
+------------
+Pinterest Unstick used to include colour themes (Dark, Dark Violet, Dark Ocean,
+Dark Forest, Dark Gold, Light Ocean, Light Forest, Light Violet, Sepia). They
+were removed from the extension (version 2.0) and stored here, unchanged.
+
+The sections below hold the complete original files exactly as they were
+(from pinterest-unstick_4.zip, extension version 1.10), so the themes can be
+restored later if the user asks.
+
+THE EXTENSION AFTER REMOVAL (version 2.0) KEEPS ONLY
+----------------------------------------------------
+  content.js    - unstick headers
+  features.js   - dark scrollbar toggle + search bar border toggle
+  popup.html / popup.js - the three checkboxes
+  manifest.json - loads features.js (instead of themes.js + theme.js)
+
+HOW TO RESTORE (only when the user asks)
+----------------------------------------
+1. Recreate themes.js and theme.js from SECTION 1 and SECTION 2 below.
+2. In manifest.json, the first content script's "js" list becomes
+   ["themes.js", "theme.js"] (and "features.js" can stay as well).
+3. Restore the theme picker in the popup from SECTION 3 and SECTION 4
+   (popup.html needs <script src="themes.js"></script> before popup.js).
+4. Notes:
+   - Theme choice is stored in chrome.storage.sync under the key "theme".
+   - features.js (dark scrollbar) was written to step aside while a dark theme
+     is active, because the dark themes' page filter inverts colours. After
+     restoring themes, the scrollbar rule should be skipped for dark themes
+     again, and the search bar border colour should be pre-compensated for the
+     page filter (so that it still ends up as #0B4381). Ask for this when
+     restoring.
+   - An "Enable themes" on/off switch existed briefly (storage key
+     "themesEnabled"); it is not part of the original files below.
+
+
+================================================================================
+SECTION 1 of 4: themes.js  (theme list, colour filters, CSS builder) - ORIGINAL
+================================================================================
+// Shared theme list. "accent" is the hue (degrees) Pinterest's red turns into.
+// kind: dark = inverted page, light = hue-shifted page, sepia = warm paper.
+const THEMES = [
+  { id: "default",     name: "Default",       kind: "none",  swatch: ["#ffffff", "#e60023"] },
+  { id: "dark",        name: "Dark",          kind: "dark-exact",          swatch: ["#121212", "#e60122"] },
+  { id: "dark-violet", name: "Dark Violet",   kind: "dark",  accent: 275, swatch: ["#121212", "#8e5cf5"] },
+  { id: "dark-ocean",  name: "Dark Ocean",    kind: "dark",  accent: 205, swatch: ["#121212", "#1e90ff"] },
+  { id: "dark-forest", name: "Dark Forest",   kind: "dark",  accent: 140, swatch: ["#121212", "#2fb35a"] },
+  { id: "dark-gold",   name: "Dark Gold",     kind: "dark",  accent: 40,  swatch: ["#121212", "#e6a100"] },
+  { id: "light-ocean", name: "Light Ocean",   kind: "light", accent: 210, swatch: ["#ffffff", "#1e90ff"] },
+  { id: "light-forest",name: "Light Forest",  kind: "light", accent: 140, swatch: ["#ffffff", "#2fb35a"] },
+  { id: "light-violet",name: "Light Violet",  kind: "light", accent: 275, swatch: ["#ffffff", "#8e5cf5"] },
+  { id: "sepia",       name: "Sepia",         kind: "sepia", swatch: ["#f3e7d1", "#b5651d"] }
+];
+
+// Colour filter for the exact-red Dark theme (found numerically):
+//  - greys are inverted (white -> black), so the page is dark
+//  - Pinterest's red #D32D2F becomes exactly #E60122, and blue stays blue (focus rings)
+//  - PS_INV is the exact inverse, applied to pins/photos so they look normal
+const PS_F   = "0.12760 -0.53719 -0.59040 0 1 -1.24740 1.21281 -0.96540 0 1 -1.05952 0.11905 -0.05952 0 1 0 0 0 1 0";
+const PS_INV = "-0.03637 0.08702 -1.05065 0 1 -0.80725 0.53878 -0.73154 0 1 -0.96713 -0.47142 0.43854 0 1 0 0 0 1 0";
+const PS_RED_SOURCE = "#D32D2F"; // every Pinterest red is set to this, which the filter turns into #E60122
+
+function buildThemeCSS(theme) {
+  if (!theme || theme.kind === "none") return "";
+  const IMG = 'img, video, canvas, picture, iframe, [style*="background-image"]:not(:has(img))';
+
+  if (theme.kind === "dark-exact") {
+    return `
+      html { filter: url(#ps-dark) !important; }
+      /* Canvas behind/after the page (overscroll area) must be black. It is not
+         touched by the page filter, so set the final colour directly. */
+      html { background: #000 !important; }
+      /* Viewport scrollbar is outside the filter: give it its final dark colours.
+         Inner scrollers sit inside the filter, so they get the pre-filter (light) colours. */
+      html { scrollbar-color: #5c5c5c #000000 !important; }
+      body { scrollbar-color: #a3a3a3 #ffffff !important; }
+      /* hover/dim layers found by the extension: translucent black -> translucent white before the filter */
+      [data-ps-scrim~="self"] { filter: invert(1) !important; }
+      [data-ps-dim] { background-color: rgba(255,255,255,var(--ps-a, 0.4)) !important; }
+      [data-ps-scrim~="before"]::before { filter: invert(1) !important; }
+      [data-ps-scrim~="after"]::after { filter: invert(1) !important; }
+      ${IMG} { filter: url(#ps-dark-inv) !important; }
+      /* text on red buttons: the filter inverts it, so use black to get white */
+      [data-ps-redbg], [data-ps-redbg] * { color: #000 !important; }
+      [data-ps-redbg] :is(img, video, canvas, picture) { filter: none !important; }
+    `;
+  }
+  if (theme.kind === "dark") {
+    // Invert the page, rotate hue so Pinterest's red becomes the accent colour,
+    // then apply the exact opposite filter to media so pins look normal.
+    const a = (180 + theme.accent) % 360;
+    return `
+      html { filter: invert(1) hue-rotate(${a}deg) !important; }
+      /* Canvas behind/after the page (overscroll area) must be black. It is not
+         touched by the page filter, so set the final colour directly. */
+      html { background: #000 !important; }
+      /* Viewport scrollbar is outside the filter: give it its final dark colours.
+         Inner scrollers sit inside the filter, so they get the pre-filter (light) colours. */
+      html { scrollbar-color: #5c5c5c #000000 !important; }
+      body { scrollbar-color: #a3a3a3 #ffffff !important; }
+      /* hover/dim layers found by the extension: translucent black -> translucent white before the filter */
+      [data-ps-scrim~="self"] { filter: invert(1) !important; }
+      [data-ps-dim] { background-color: rgba(255,255,255,var(--ps-a, 0.4)) !important; }
+      [data-ps-scrim~="before"]::before { filter: invert(1) !important; }
+      [data-ps-scrim~="after"]::after { filter: invert(1) !important; }
+      ${IMG} { filter: hue-rotate(${-a}deg) invert(1) !important; }
+      /* Red buttons (Create, Save...): cancel the page filter so they keep
+         their true red and white text, then shift to the theme accent. */
+      [data-ps-accent] { filter: hue-rotate(${-a}deg) invert(1) hue-rotate(${theme.accent}deg) !important; }
+      [data-ps-accent] :is(img, video, canvas, picture) { filter: none !important; }
+    `;
+  }
+  if (theme.kind === "light") {
+    const h = theme.accent;
+    return `
+      html { background: #fff !important; filter: hue-rotate(${h}deg) !important; }
+      ${IMG} { filter: hue-rotate(${-h}deg) !important; }
+    `;
+  }
+  if (theme.kind === "sepia") {
+    return `html { background: #fff !important; filter: sepia(0.35) saturate(1.1) !important; }`;
+  }
+  return "";
+}
+
+
+================================================================================
+SECTION 2 of 4: theme.js  (applies the theme, fixes dim layers/reds) - ORIGINAL
+================================================================================
+// Applies the chosen theme as early as possible to avoid a white flash.
+(() => {
+  const STYLE_ID = "pinterest-unstick-theme";
+  const SVG_ID = "pinterest-unstick-svg";
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  let current = THEMES[0];
+  let scanTimer = null;
+
+  const isExact = () => current.kind === "dark-exact";
+  const isDarkNow = () => current.kind === "dark-exact" || current.kind === "dark";
+
+  // ---------- SVG colour filters used by the "Dark" theme ----------
+  function ensureSvg() {
+    if (document.getElementById(SVG_ID)) return;
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.id = SVG_ID;
+    svg.setAttribute("width", "0");
+    svg.setAttribute("height", "0");
+    svg.setAttribute("aria-hidden", "true");
+    svg.style.cssText = "position:absolute;width:0;height:0;pointer-events:none";
+    for (const [id, values] of [["ps-dark", PS_F], ["ps-dark-inv", PS_INV]]) {
+      const filter = document.createElementNS(SVG_NS, "filter");
+      filter.id = id;
+      filter.setAttribute("color-interpolation-filters", "sRGB");
+      const m = document.createElementNS(SVG_NS, "feColorMatrix");
+      m.setAttribute("type", "matrix");
+      m.setAttribute("values", values);
+      filter.appendChild(m);
+      svg.appendChild(filter);
+    }
+    document.documentElement.appendChild(svg);
+  }
+
+  // ---------- colour helpers ----------
+  function parseRgba(value) {
+    const m = value && value.match(/rgba?\(([^)]+)\)/);
+    if (!m) return null;
+    const parts = m[1].split(/[ ,/]+/).filter(Boolean);
+    const num = (s) => (String(s).endsWith("%") ? parseFloat(s) / 100 : Number(s));
+    const [r, g, b] = parts.slice(0, 3).map(Number);
+    const a = parts.length > 3 ? num(parts[3]) : 1;
+    if ([r, g, b, a].some((n) => Number.isNaN(n))) return null;
+    return { r, g, b, a };
+  }
+
+  const isScrimColor = (c) =>
+    !!c && c.a >= 0.03 && c.a <= 0.95 && c.r <= 40 && c.g <= 40 && c.b <= 40;
+
+  // Background colour of an element (or ::before/::after), including the colour a running
+  // fade (transition or animation) is heading to, so we can act before the first frame.
+  function bgOf(el, pseudo) {
+    let c = parseRgba(getComputedStyle(el, pseudo || null).backgroundColor);
+    if (c && c.a >= 0.03) return c;
+    try {
+      const anims = pseudo
+        ? document.getAnimations().filter((a) => a.effect && a.effect.target === el && a.effect.pseudoElement === pseudo)
+        : el.getAnimations().filter((a) => !a.effect || !a.effect.pseudoElement);
+      for (const a of anims) {
+        for (const k of a.effect.getKeyframes()) {
+          if (!k.backgroundColor) continue;
+          const p = parseRgba(k.backgroundColor);
+          if (p && p.a >= 0.03) c = p;
+        }
+      }
+    } catch (e) {}
+    return c;
+  }
+
+  // ---------- make every Pinterest red the same source red (-> #E60122 after filter) ----------
+  const RED_PROPS = ["background-color", "color", "fill", "stroke"];
+
+  function isRed(value) {
+    const c = parseRgba(value);
+    if (!c || c.a < 0.9) return false;
+    const R = c.r / 255, G = c.g / 255, B = c.b / 255;
+    const max = Math.max(R, G, B), min = Math.min(R, G, B);
+    const d = max - min;
+    if (d === 0) return false;
+    const l = (max + min) / 2;
+    const s = d / (1 - Math.abs(2 * l - 1));
+    let h;
+    if (max === R) h = ((G - B) / d) % 6;
+    else if (max === G) h = (B - R) / d + 2;
+    else h = (R - G) / d + 4;
+    h = (h * 60 + 360) % 360;
+    return (h <= 14 || h >= 346) && s >= 0.5 && l >= 0.38 && l <= 0.65;
+  }
+
+  // Remember the original inline value so restoreAll() can undo any change.
+  function setProp(el, prop, val) {
+    let orig = {};
+    try { orig = JSON.parse(el.getAttribute("data-ps-red") || "{}"); } catch (e) {}
+    if (!(prop in orig)) orig[prop] = el.style.getPropertyValue(prop);
+    el.style.setProperty(prop, val, "important");
+    el.setAttribute("data-ps-red", JSON.stringify(orig));
+  }
+
+  function addToken(el, token) {
+    const cur = (el.getAttribute("data-ps-scrim") || "").split(" ").filter(Boolean);
+    if (!cur.includes(token)) { cur.push(token); el.setAttribute("data-ps-scrim", cur.join(" ")); }
+  }
+
+  // ---------- dim layers (search popup, board/pin hover, ...) ----------
+  // Pinterest dims things with translucent BLACK. The dark filter would flip that to
+  // translucent WHITE (a grey wash), so we flip it to translucent white BEFORE the filter.
+  const fixedEls = new Set();
+  const hoverSet = new Set();
+
+  function fixScrim(el) {                       // full-screen layers: stay fixed once flipped
+    const c = bgOf(el);
+    if (!isScrimColor(c)) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < innerWidth * 0.8 || r.height < innerHeight * 0.6) return;
+    if (el.children.length === 0) addToken(el, "self");          // invert via CSS (keeps fades)
+    else setProp(el, "background-color", `rgba(255,255,255,${c.a})`);
+  }
+
+  // A full-cover layer (fixed/absolute with all four insets = 0) whose RESTING colour is translucent
+  // black is a dim layer even while it is hidden (display:none / opacity:0). Flip it now, so it is
+  // already correct the instant Pinterest shows it.
+  function flipRestingScrim(el, cs) {
+    const c = parseRgba(cs.backgroundColor);
+    if (!isScrimColor(c)) return;
+    if (el.children.length === 0) addToken(el, "self");
+    else {
+      el.style.setProperty("--ps-a", String(c.a));
+      el.setAttribute("data-ps-dim", "");
+    }
+  }
+  const coversAll = (cs) =>
+    (cs.position === "fixed" || cs.position === "absolute") &&
+    cs.top === "0px" && cs.right === "0px" && cs.bottom === "0px" && cs.left === "0px";
+
+  function evalOverlay(el, anchor) {
+    const tag = el.tagName.toLowerCase();
+    if (tag === "img" || tag === "video" || tag === "canvas" || tag === "svg") return;
+    const own0 = getComputedStyle(el);
+    if (coversAll(own0)) flipRestingScrim(el, own0);
+    const r = el.getBoundingClientRect();
+    if (r.width < 120 || r.height < 120) return;                 // ignore small badges/buttons
+    if (getComputedStyle(el).position === "fixed") { fixedEls.add(el); fixScrim(el); return; }
+    for (const p of ["::before", "::after"]) {
+      if (isScrimColor(bgOf(el, p))) addToken(el, p.slice(2));
+    }
+    const c = bgOf(el);
+    if (!isScrimColor(c)) return;
+    if (el.children.length === 0) {
+      addToken(el, "self");
+    } else if (!hoverSet.has(el)) {
+      el.setAttribute("data-ps-hov", el.style.getPropertyValue("background-color"));
+      el.style.setProperty("background-color", `rgba(255,255,255,${c.a})`, "important");
+      el.__psAnchor = anchor || el.parentElement || el;
+      hoverSet.add(el);
+    }
+  }
+
+  function cleanupHover() {
+    for (const el of Array.from(hoverSet)) {
+      const a = el.__psAnchor;
+      if (el.isConnected && a && a.isConnected && a.matches(":hover")) continue;
+      const orig = el.getAttribute("data-ps-hov");
+      if (orig) el.style.setProperty("background-color", orig); else el.style.removeProperty("background-color");
+      el.removeAttribute("data-ps-hov");
+      hoverSet.delete(el);
+    }
+  }
+
+  function hoverCheck(target, x, y) {
+    if (!isDarkNow() || !(target instanceof Element)) return;
+    let a = target;
+    for (let i = 0; i < 8 && a.parentElement && a.parentElement !== document.body; i++) {
+      const r = a.parentElement.getBoundingClientRect();
+      if (r.width > 900 || r.height > 900) break;
+      a = a.parentElement;
+    }
+    const list = [a, ...Array.from(a.querySelectorAll("*")).slice(0, 600)];
+    for (const el of list) {
+      const r = el.getBoundingClientRect();
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+      evalOverlay(el, a);
+    }
+  }
+
+  // Runs right after the page changes and BEFORE the browser paints.
+  function syncCheck(root) {
+    if (!(root instanceof Element)) return;
+    evalOverlay(root, root.parentElement);
+    const kids = root.querySelectorAll("*");
+    const n = Math.min(kids.length, 200);
+    for (let i = 0; i < n; i++) evalOverlay(kids[i], root);
+  }
+
+  // ---------- scan for reds + new fixed layers ----------
+  function scan() {
+    scanTimer = null;
+    if (!isDarkNow() || !document.body) return;
+
+    for (const el of fixedEls) {
+      if (!el.isConnected) { fixedEls.delete(el); continue; }
+      fixScrim(el);
+    }
+
+    for (const el of document.body.querySelectorAll("*")) {
+      if (el.__psChecked) continue;
+      el.__psChecked = true;
+      const tag = el.tagName.toLowerCase();
+      if (tag === "img" || tag === "video" || tag === "canvas" || tag === "script" || tag === "style") continue;
+      const cs = getComputedStyle(el);
+      if (cs.position === "fixed") { fixedEls.add(el); fixScrim(el); }
+      if (coversAll(cs)) flipRestingScrim(el, cs);
+      if (!isExact()) continue;
+      const isSvg = el instanceof SVGElement;
+      for (const prop of RED_PROPS) {
+        if ((prop === "fill" || prop === "stroke") && !isSvg) continue;
+        if (!isRed(cs.getPropertyValue(prop))) continue;
+        if (prop === "color" && !isSvg && !Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+        setProp(el, prop, PS_RED_SOURCE);
+        if (prop === "background-color") {
+          const r = el.getBoundingClientRect();
+          if (r.width >= 20 && r.height >= 20 && r.width <= 600 && r.height <= 200) el.setAttribute("data-ps-redbg", "");
+        }
+      }
+    }
+  }
+
+  function restoreAll() {
+    hoverSet.forEach((el) => { el.__psAnchor = null; });
+    cleanupHover();
+    document.querySelectorAll("[data-ps-scrim]").forEach((el) => el.removeAttribute("data-ps-scrim"));
+    document.querySelectorAll("[data-ps-dim]").forEach((el) => { el.removeAttribute("data-ps-dim"); el.style.removeProperty("--ps-a"); });
+    document.querySelectorAll("[data-ps-red]").forEach((el) => {
+      try {
+        const orig = JSON.parse(el.getAttribute("data-ps-red"));
+        for (const prop in orig) {
+          if (orig[prop]) el.style.setProperty(prop, orig[prop]);
+          else el.style.removeProperty(prop);
+        }
+      } catch (e) {}
+      el.removeAttribute("data-ps-red");
+      el.removeAttribute("data-ps-redbg");
+    });
+    document.querySelectorAll("*").forEach((n) => { n.__psChecked = false; });
+  }
+
+  function scheduleScan() {
+    if (scanTimer || !isDarkNow()) return;
+    scanTimer = setTimeout(scan, 200);
+  }
+
+  function apply(id) {
+    const wasDark = isDarkNow();
+    current = THEMES.find((t) => t.id === id) || THEMES[0];
+    if (isExact()) ensureSvg();
+    let el = document.getElementById(STYLE_ID);
+    if (!el) {
+      el = document.createElement("style");
+      el.id = STYLE_ID;
+      (document.head || document.documentElement).appendChild(el);
+    }
+    el.textContent = buildThemeCSS(current);
+    if (wasDark && !isDarkNow()) restoreAll();
+    if (isDarkNow()) {
+      document.querySelectorAll("*").forEach((n) => { n.__psChecked = false; });
+      scheduleScan();
+    }
+  }
+
+  chrome.storage.sync.get({ theme: "default" }, (r) => apply(r.theme));
+  chrome.storage.onChanged.addListener((changes) => {
+    if (changes.theme) apply(changes.theme.newValue);
+  });
+
+  // slow path: debounced scan
+  new MutationObserver(scheduleScan).observe(document.documentElement, {
+    childList: true, subtree: true, attributes: true, attributeFilter: ["class"]
+  });
+  addEventListener("focusin", scheduleScan, true);
+  addEventListener("click", scheduleScan, true);
+
+  // fast path: pre-paint checks (microtask after any DOM / class / style change)
+  new MutationObserver((muts) => {
+    if (!isDarkNow()) return;
+    let budget = 300;
+    for (const m of muts) {
+      if (m.type === "childList") {
+        for (const node of m.addedNodes) { if (node.nodeType === 1 && budget-- > 0) syncCheck(node); }
+      } else if (m.target instanceof Element && budget-- > 0) {
+        evalOverlay(m.target, m.target.parentElement);
+      }
+    }
+  }).observe(document.documentElement, {
+    childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"]
+  });
+
+  // fades: fire at the very start of a transition / animation, before the first frame
+  const onFade = (e) => {
+    if (!isDarkNow() || !(e.target instanceof Element)) return;
+    if (e.propertyName && !/background/.test(e.propertyName)) return;
+    if (e.pseudoElement) {
+      const r = e.target.getBoundingClientRect();
+      if (r.width >= 120 && r.height >= 120 && isScrimColor(bgOf(e.target, e.pseudoElement))) addToken(e.target, e.pseudoElement.slice(2));
+    } else {
+      evalOverlay(e.target, e.target.parentElement);
+    }
+  };
+  addEventListener("transitionrun", onFade, true);
+  addEventListener("animationstart", onFade, true);
+
+  // hover
+  addEventListener("mouseover", (e) => {
+    cleanupHover();
+    const { target, clientX: x, clientY: y } = e;
+    hoverCheck(target, x, y);
+    setTimeout(() => hoverCheck(target, x, y), 120);
+    setTimeout(() => hoverCheck(target, x, y), 320);
+  }, true);
+  addEventListener("mouseout", () => setTimeout(cleanupHover, 0), true);
+})();
+
+
+================================================================================
+SECTION 3 of 4: popup.html  (theme picker markup and styles) - ORIGINAL
+================================================================================
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 14px system-ui, sans-serif; width: 260px; padding: 12px; margin: 0; }
+  h3 { margin: 12px 0 8px; font-size: 13px; color: #444; }
+  label.toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  #themes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  button.t { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 2px solid #ddd;
+             border-radius: 10px; background: #fff; cursor: pointer; font: inherit; text-align: left; }
+  button.t:hover { border-color: #999; }
+  button.t.active { border-color: #e60023; }
+  .sw { width: 22px; height: 22px; border-radius: 50%; flex: none; border: 1px solid #ccc; }
+</style>
+</head>
+<body>
+  <label class="toggle"><input type="checkbox" id="on"> Unstick headers</label>
+  <h3>Theme</h3>
+  <div id="themes"></div>
+  <script src="themes.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
+
+
+================================================================================
+SECTION 4 of 4: popup.js  (theme picker logic) - ORIGINAL
+================================================================================
+const box = document.getElementById("on");
+chrome.storage.sync.get({ enabled: true }, (r) => { box.checked = r.enabled; });
+box.addEventListener("change", () => chrome.storage.sync.set({ enabled: box.checked }));
+
+const wrap = document.getElementById("themes");
+function render(current) {
+  wrap.innerHTML = "";
+  for (const t of THEMES) {
+    const b = document.createElement("button");
+    b.className = "t" + (t.id === current ? " active" : "");
+    const sw = document.createElement("span");
+    sw.className = "sw";
+    sw.style.background = `linear-gradient(135deg, ${t.swatch[0]} 50%, ${t.swatch[1]} 50%)`;
+    b.append(sw, t.name);
+    b.addEventListener("click", () => {
+      chrome.storage.sync.set({ theme: t.id });
+      render(t.id);
+    });
+    wrap.appendChild(b);
+  }
+}
+chrome.storage.sync.get({ theme: "default" }, (r) => render(r.theme));
+
+=========================== END OF THEMES ARCHIVE ==============================

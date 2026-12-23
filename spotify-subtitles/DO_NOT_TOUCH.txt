@@ -1,0 +1,21 @@
+LYRICS FOR SPOTIFY - STATUS NOTE
+================================
+
+DO NOT TOUCH ANY PART OF THIS EXTENSION UNTIL THE OWNER (KRISH) ASKS.
+
+Current state (confirmed working):
+- Lyrics panel follows across different tabs within the browser.
+- Popup toggles: enable lyrics, album cover, header bar.
+- Lyrics size in pixels (or Auto), minimum window size, resizable panel.
+- Pop-out (Picture-in-Picture) button inside the panel header.
+- Apple-style glass UI (panel, hover capsule, compact popup) with bundled Inter font (fonts/, OFL licence).
+- Hover control bar (close, prev, -10s, play/pause, +10s, next) attached to the panel; its side (top/bottom/left/right) is chosen in the popup.
+
+Removed on request:
+- "Open in a separate window" (popup button, lyrics.html and all related
+  code) has been removed completely. Do NOT re-add it or anything similar
+  unless the owner explicitly asks.
+
+Rule:
+- No edits, refactors, clean-ups, "improvements" or new features unless
+  the owner asks for them directly.

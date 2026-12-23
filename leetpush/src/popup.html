@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LeetPush</title>
+  <link rel="stylesheet" href="ui.css" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="top">
+    <header class="head">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#231600" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="M3 12h5.4M15.6 12H21"/></svg>
+        </div>
+        <h1>LeetPush</h1>
+      </div>
+      <span id="state" class="pill">Not set up</span>
+    </header>
+    <div id="target" class="target" hidden></div>
+  </div>
+
+  <div id="notice" class="notice" role="alert" hidden></div>
+  <main id="main"></main>
+
+  <footer class="foot">
+    <button id="openOptions" class="btn" type="button">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h7M12.5 4.5H14M2 11.5h1.5M7 11.5h7"/><circle cx="10.75" cy="4.5" r="1.75"/><circle cx="5.25" cy="11.5" r="1.75"/></svg>
+      Settings
+    </button>
+    <span id="version" class="version"></span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

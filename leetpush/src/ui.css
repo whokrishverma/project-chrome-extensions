@@ -1,0 +1,151 @@
+/* LeetPush shared design tokens and components.
+   Used by the popup and the settings page. */
+
+@font-face { font-family: "Geist"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/geist-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/geist-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/geist-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/geist-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/geist-mono-latin-500-normal.woff2") format("woff2"); }
+
+:root {
+  color-scheme: light dark;
+
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
+
+  /* Light */
+  --bg: #f5f6f8;
+  --raised: #ffffff;
+  --sunken: #eceef2;
+  --line: #dcdfe5;
+  --line-strong: #c4c9d2;
+  --text: #1b1e24;
+  --muted: #596070;
+  --faint: #8a909b;
+
+  --accent: #ffa116;      /* LeetCode amber: primary action, logo, focus */
+  --accent-ink: #231600;
+  --focus: #b36b00;
+
+  --ok: #177a3c;
+  --ok-bg: rgba(23, 122, 60, 0.09);
+  --err: #c5352d;
+  --err-bg: rgba(197, 53, 45, 0.08);
+
+  --easy: #0e8a79;
+  --medium: #a86f00;
+  --hard: #cb2a50;
+
+  --radius: 8px;
+  --radius-sm: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181d;
+    --raised: #1e2128;
+    --sunken: #13151a;
+    --line: #2b2f38;
+    --line-strong: #3b404b;
+    --text: #e9ebf0;
+    --muted: #9aa1ad;
+    --faint: #6c7380;
+
+    --focus: #ffb84d;
+
+    --ok: #4cc38a;
+    --ok-bg: rgba(76, 195, 138, 0.12);
+    --err: #f47067;
+    --err-bg: rgba(244, 112, 103, 0.12);
+
+    --easy: #35c7b1;
+    --medium: #f5b942;
+    --hard: #f2698a;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---- Logo mark ---- */
+.mark {
+  width: 24px; height: 24px; flex: none;
+  border-radius: 7px;
+  background: var(--accent);
+  display: grid; place-items: center;
+}
+.mark svg { width: 16px; height: 16px; }
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 32px; padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  color: var(--text);
+  font: 500 13px/1 var(--font);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+.btn:hover { background: var(--sunken); }
+.btn:active { transform: translateY(0.5px); }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn svg { width: 14px; height: 14px; flex: none; }
+
+.btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.btn-primary:hover { background: var(--accent); filter: brightness(0.94); }
+
+.btn-block { width: 100%; }
+
+/* ---- Status pill ---- */
+.pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 3px 10px 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px; font-weight: 500; line-height: 1.4;
+  white-space: nowrap;
+}
+.pill::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--faint);
+}
+.pill-on { color: var(--ok); border-color: transparent; background: var(--ok-bg); }
+.pill-on::before { background: var(--ok); }
+
+/* ---- Scrollbars ---- */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong); border-radius: 6px;
+  border: 3px solid var(--bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
