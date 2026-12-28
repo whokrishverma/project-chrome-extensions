@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Stillness</title><link rel="stylesheet" href="ui.css">
+<body><main class="pop"><header><img src="icon48.png" alt=""><h1>Stillness</h1><span class="pill" id="pill">Off</span></header>
+
+<aside><div class="ring" id="ring"><div><b id="time">25:00</b><small id="state">Ready</small></div></div><p class="sub" id="stats" style="text-align:center"></p></aside>
+<section><div id="setup"><div class="seg" id="seg"><button data-m="15">15m</button><button data-m="25" class="on">25m</button><button data-m="50">50m</button><input id="custom" type="number" min="1" max="720" placeholder="Custom" aria-label="Custom minutes"></div>
+<div class="card"><label class="row">Mode<select id="mode"></select></label><label class="row" title="Can’t end the session early">Strict mode<input type="checkbox" id="strict"></label></div></div>
+<button class="primary" id="go">Start focus</button>
+<div class="card"><label class="row">Full-screen this site in focus<input type="checkbox" id="auto"></label><div class="row"><button class="row link" id="win">Move tabs to focus window</button></div></div>
+<div class="foot"><button class="plain" id="block">Block this site</button><button class="plain" id="opts">Settings</button></div>
+</section></main>
+<script src="store.js"></script><script src="popup.js"></script>

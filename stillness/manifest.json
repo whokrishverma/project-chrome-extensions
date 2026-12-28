@@ -1,0 +1,53 @@
+{
+ "manifest_version": 3,
+ "name": "Stillness: Focus & Site Blocker",
+ "version": "2.1.9",
+ "description": "Block distracting sites with focus sessions and schedules.",
+ "permissions": [
+  "storage",
+  "declarativeNetRequest",
+  "alarms",
+  "notifications",
+  "scripting"
+ ],
+ "host_permissions": [
+  "<all_urls>"
+ ],
+ "background": {
+  "service_worker": "bg.js"
+ },
+ "action": {
+  "default_icon": "icon128.png"
+ },
+ "options_page": "options.html",
+ "icons": {
+  "16": "icon16.png",
+  "48": "icon48.png",
+  "128": "icon128.png"
+ },
+ "web_accessible_resources": [
+  {
+   "resources": [
+    "blocked.html",
+    "popup.html"
+   ],
+   "matches": [
+    "<all_urls>"
+   ]
+  }
+ ],
+ "content_scripts": [
+  {
+   "matches": [
+    "http://*/*",
+    "https://*/*"
+   ],
+   "js": [
+    "store.js",
+    "content.js",
+    "island.js"
+   ],
+   "run_at": "document_idle"
+  }
+ ]
+}
