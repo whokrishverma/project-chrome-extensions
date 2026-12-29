@@ -9,11 +9,13 @@ This repository brings together small, practical tools I've built for myself and
 | Extension | Description | Status |
 |---|---|---|
 | [🔖 Bookmarker](./bookmarker) | A tool for saving and managing useful web pages and bookmarks. | 🟡 Development |
+| [🔀 Claude Account Switcher](./claude-switcher) | Switches between your own claude.ai accounts in one click. | 🟡 Development |
 | [📸 Insta Saver](./insta-saver) | Makes it easier to save Instagram content for later use. | 🟡 Development |
 | [💻 LeetPush](./leetpush) | Simplifies the process of saving and pushing LeetCode solutions to GitHub. | 🟡 Development |
 | [🤖 LLM Context Handoff](./llm-context-handoff) | Transfers summarized conversation context between AI agents. | 🚧 In Progress |
 | [🎨 Pinterest Theme](./pinterest-theme) | Customizes the Pinterest browsing experience with personalized themes. | 🟡 Development |
 | [🎵 Spotify Subtitles](./spotify-subtitles) | Brings subtitle-style text to the Spotify listening experience. | 🟡 Development |
+| [🧘 Stillness](./stillness) | Blocks distracting sites with focus sessions and schedules. | 🟡 Development |
 
 ---
 
@@ -107,6 +109,28 @@ The project explores displaying text alongside music playback, making the listen
 
 [Explore Spotify Subtitles →](./spotify-subtitles)
 
+### 7. 🔀 Claude Account Switcher
+
+**Switch accounts without signing in again.**
+
+Save each of your own claude.ai accounts once, then switch from the popup or with `Option + 1–9` on claude.ai. It can also show session and weekly usage.
+
+> Login cookies are kept unencrypted in the browser's extension storage, so use it only on a computer you trust.
+
+**Status:** 🟡 Development
+
+[Explore Claude Account Switcher →](./claude-switcher)
+
+### 8. 🧘 Stillness
+
+**Stay focused when the web gets distracting.**
+
+Start timed focus sessions or set schedules, block sites or allow only chosen ones, and use strict mode when you need it.
+
+**Status:** 🟡 Development
+
+[Explore Stillness →](./stillness)
+
 ---
 
 ## 🛠️ Installation
@@ -155,6 +179,10 @@ project-chrome-extensions/
 ├── pinterest-theme/
 │
 ├── spotify-subtitles/
+│
+├── claude-switcher/
+│
+├── stillness/
 │
 └── README.md
 ```
